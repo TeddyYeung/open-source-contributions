@@ -73,7 +73,7 @@ flowchart LR
 
 그래서 많이 쓰이지만 SPM을 지원하지 않던 플러그인 4개를 골라 같은 날(2026-06-26) PR을 열었습니다.
 
-| 비유 (ELI5) | 실제로는 |
+| 비유 | 실제로는 |
 |---|---|
 | 레고 성 | iOS 앱 |
 | 레고 부품 상자 | 플러그인 |
@@ -133,19 +133,6 @@ flowchart TB
     style AFTER fill:transparent,stroke:#1a7f37
 ```
 
-<details>
-<summary><b>2, 4, 5번 차이점 비교 (엔지니어용)</b></summary>
-
-| | 2. `flutter_foreground_task` | 4. `is_lock_screen2` | 5. `flutter_jailbreak_detection_plus` |
-|---|---|---|---|
-| 새 SPM 타깃 | `Sources/flutter_foreground_task` | `Sources/is_lock_screen2` | `Sources/flutter_jailbreak_detection_plus` |
-| SPM 최소 iOS | 12.0 | 12.0 | 11.0 (`IOSSecuritySuite` 기준) |
-| `pluginClass` | Swift 클래스로 등록 | Swift 클래스로 등록 | 수정 없음 (같은 이름으로 만듦) |
-| 이 PR만의 포인트 | umbrella header 대신 `import` 직접 명시 | 공식 `flutter/packages#6677` 패턴 참고 | 외부 의존성 `IOSSecuritySuite`도 SPM으로 |
-| 검증 | SPM 켠 빌드 / 끈 빌드 | SPM 켠 빌드 / 끈 빌드 | SPM 켠 빌드 / 끈 빌드 + `pod lib lint` |
-
-</details>
-
 ---
 
 <a id="c1"></a>
@@ -178,7 +165,7 @@ flowchart TB
 - 2026-10-08 머지, `image_picker_ios 0.8.13+10`으로 배포. 약 3년 2개월 열려 있던 이슈가 닫혔습니다.
 - 이제 앱은 무한 로딩 대신 에러를 받아 사용자에게 "이 사진은 쓸 수 없어요" 같은 안내를 띄울 수 있습니다.
 
-| 단계 | 비유 (ELI5) | 실제로는 |
+| 단계 | 비유 | 실제로는 |
 |---|---|---|
 | 부탁 | 도우미에게 "사진 하나 골라서 액자에 넣어줘" | `pickImage()` 호출 |
 | 문제 | 고른 사진이 액자에 안 들어가는 형식(AVIF). 도우미는 빈 액자를 든 채 가만히 있거나, "다 했어요!"라고 함 | `UIImage` 디코딩 결과가 `nil`인데 그대로 진행. 응답이 없거나 성공처럼 처리됨 |
@@ -217,7 +204,7 @@ timeline
 ```
 
 <details>
-<summary><b>기술 상세 (엔지니어용)</b></summary>
+<summary><b>기술 상세</b></summary>
 
 | | 내용 |
 |---|---|
@@ -258,7 +245,7 @@ timeline
 
 - 2026-08-14 머지, v11.0.0에 포함돼 배포됐습니다. 이 플러그인을 쓰는 앱도 SPM으로 넘어갈 수 있습니다.
 
-| 단계 | 비유 (ELI5) | 실제로는 |
+| 단계 | 비유 | 실제로는 |
 |---|---|---|
 | 문제 | 상자에 Objective-C 부품과 Swift 부품이 섞여 있어서 새 택배가 거절 | SPM은 한 타깃에 언어를 섞을 수 없음 |
 | 해결 | Swift 부품만 담은 새 상자는 SPM으로, 원래 상자는 CocoaPods로 | Swift 전용 SPM 타깃 추가, `ios/Classes` 유지 |
@@ -290,7 +277,7 @@ flowchart TB
 ```
 
 <details>
-<summary><b>기술 상세 (엔지니어용)</b></summary>
+<summary><b>기술 상세</b></summary>
 
 | | 내용 |
 |---|---|
@@ -331,7 +318,7 @@ flowchart TB
 
 - 2026-07-14 머지(PR 오픈 후 약 3주). SPM을 쓰는 앱에서 이 플러그인 때문에 빌드가 실패하는 문제가 없어졌습니다.
 
-| 단계 | 비유 (ELI5) | 실제로는 |
+| 단계 | 비유 | 실제로는 |
 |---|---|---|
 | 문제 | 송장에 "옆집에서 Flutter 부품도 받아 오세요"라고 적혀 있는데, 그 옆집은 존재하지 않음 | `Package.swift`가 없는 경로 `../FlutterFramework`에 의존 |
 | 결과 | 택배 기사가 옆집을 못 찾고 배달 전체가 실패 | 패키지 resolve 실패, SPM을 쓰는 모든 앱 빌드 실패 |
@@ -362,7 +349,7 @@ flowchart TB
 ```
 
 <details>
-<summary><b>기술 상세 (엔지니어용)</b></summary>
+<summary><b>기술 상세</b></summary>
 
 | | 내용 |
 |---|---|
@@ -402,7 +389,7 @@ flowchart TB
 
 - 2026-06-26 오픈, 2026-06-30 머지(4일). v2.1.0에 포함돼 배포됐습니다.
 
-| 단계 | 비유 (ELI5) | 실제로는 |
+| 단계 | 비유 | 실제로는 |
 |---|---|---|
 | 문제 | Objective-C와 Swift가 섞인 상자라서 새 택배가 거절 | SPM은 한 타깃에 언어를 섞을 수 없음 |
 | 해결 | Swift만 담은 새 상자는 SPM으로, 기존 상자는 CocoaPods로 | Swift 단일 SPM 타깃 추가, `ios/Classes` 유지 |
@@ -426,7 +413,7 @@ flowchart LR
 ```
 
 <details>
-<summary><b>기술 상세 (엔지니어용)</b></summary>
+<summary><b>기술 상세</b></summary>
 
 | | 내용 |
 |---|---|
@@ -471,7 +458,7 @@ flowchart LR
 - 2026-10-27 메인테이너가 SPM 빌드를 직접 확인한 뒤 머지했고, 같은 날 v1.10.8이 배포됐습니다.
 - 메인테이너가 이후에도 PR을 보내 달라고 요청했습니다.
 
-| 단계 | 비유 (ELI5) | 실제로는 |
+| 단계 | 비유 | 실제로는 |
 |---|---|---|
 | 문제 1 | 2, 4번처럼 Objective-C와 Swift가 섞인 상자 | SPM은 한 타깃에 언어를 섞을 수 없음 |
 | 문제 2 | 탈옥 검사용 다른 회사 부품이 같이 와야 하는데, 예전 송장에만 적혀 있고 새 송장은 아예 없음 | `IOSSecuritySuite` 의존성이 podspec에만 있고 `Package.swift` 없음 |
@@ -514,7 +501,7 @@ timeline
 ```
 
 <details>
-<summary><b>기술 상세 (엔지니어용)</b></summary>
+<summary><b>기술 상세</b></summary>
 
 | | 내용 |
 |---|---|
@@ -559,7 +546,7 @@ timeline
 - pub.dev 1.1.0, 160/160 pub points. 1.1.0에서는 무음 모드가 바뀔 때 알려 주는 스트림 API도 추가했습니다.
 - git 포크 대신 pub.dev 패키지로 설치할 수 있습니다.
 
-| 단계 | 비유 (ELI5) | 실제로는 |
+| 단계 | 비유 | 실제로는 |
 |---|---|---|
 | 상황 | 동네 장난감을 2021년 이후 고쳐 주는 사람이 없어서 새 놀이터에서 작동 안 함 | `flutter_mute` 0.0.4: 최신 Android, Xcode, SPM에서 문제 |
 | 막힘 | 다른 아이들이 고친 부품을 보내도 주인이 받아 주지 않음 | 수정 PR들이 머지되지 않음 |
@@ -590,7 +577,7 @@ flowchart TB
 ```
 
 <details>
-<summary><b>기술 상세 (엔지니어용)</b></summary>
+<summary><b>기술 상세</b></summary>
 
 | 영역 | 문제 | 해결 |
 |---|---|---|
