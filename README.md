@@ -36,7 +36,7 @@
 | 5 | [`flutter_jailbreak_detection_plus`](#c5) | 외부 의존성까지 포함한 SPM 지원, 4개월 만에 머지 | Merged, v1.10.8 배포 |
 | 6 | [`flutter_mute_plus`](#c6) | 방치된 패키지를 포크해 수정하고 직접 배포 | pub.dev 1.1.0, 160/160 pub points |
 
-항목마다 상황, 한 일과 이유, 결과 순서로 적었습니다. 그림은 Before가 위, After가 아래이고, 파일과 검증 명령은 "기술 상세"에 접어 두었습니다.
+항목마다 상황, 한 일과 이유, 결과 순서로 적었습니다. 그림은 Before가 위, After가 아래이고, 각 항목 끝에 변경 파일과 검증 방법을 적었습니다.
 
 <details>
 <summary>그림 색 규칙</summary>
@@ -203,17 +203,11 @@ timeline
     10-08 : 머지 : 0.8.13+10 pub.dev 배포
 ```
 
-<details>
-<summary><b>기술 상세</b></summary>
+**변경과 검증**
 
-| | 내용 |
-|---|---|
-| **원인** | `PHPicker`는 `UTTypeImage`를 따르는 타입이라고 알려주면서도, 실제로는 `UIImage`가 디코딩하지 못하는 데이터를 줄 수 있음. 기존 코드는 `nil` 이미지로 계속 진행 |
-| **변경** | 사진을 저장하는 `NSOperation`에서 `UIImage`가 `nil`이면 기존 `invalid_image` 에러로 작업 종료 |
-| **검증** | 회귀 테스트(콜백이 경로를 돌려주지 않는지, `NSOperation`이 끝나는지) · `flutter_plugin_tools` format / analyze / dart-test / native-test / validate / license-check · `dart pub publish --dry-run` |
-| **호환성** | 기존 에러 규칙 재사용, 공개 API 문서 변경 없음 |
-
-</details>
+- 원인: `PHPicker`는 `UTTypeImage`라고 알려주지만 `UIImage`가 디코딩하지 못하는 데이터를 줄 수 있고, 기존 코드는 `nil` 이미지로 계속 진행했습니다.
+- 변경: 사진을 저장하는 `NSOperation`에서 `UIImage`가 `nil`이면 `invalid_image` 에러로 작업을 끝냅니다.
+- 검증: 회귀 테스트, `flutter_plugin_tools`(format, analyze, dart-test, native-test, validate, license-check), `dart pub publish --dry-run`
 
 ---
 
@@ -276,17 +270,10 @@ flowchart TB
     style AFTER fill:transparent,stroke:#1a7f37
 ```
 
-<details>
-<summary><b>기술 상세</b></summary>
+**변경과 검증**
 
-| | 내용 |
-|---|---|
-| **원인** | SPM은 한 타깃 안에 Objective-C와 Swift를 섞을 수 없음 |
-| **변경** | `ios/flutter_foreground_task/Package.swift` 추가 (swift-tools-version 5.9, iOS 12.0) · Swift 전용 타깃 `Sources/flutter_foreground_task/` · podspec iOS 8.0 → 12.0 · `pubspec.yaml`의 iOS `pluginClass`를 Swift 클래스로 직접 등록 · `ForegroundTask.swift`, `ForegroundTaskLifecycleListeners.swift`에 `import Flutter`, `NotificationPermissionManager.swift`에 `import UserNotifications` |
-| **검증** | `flutter build ios --no-codesign` SPM 켠 상태 / 끈 상태 둘 다 성공 |
-| **호환성** | Breaking change 없음. CocoaPods 동작 그대로 |
-
-</details>
+- 변경: `ios/flutter_foreground_task/Package.swift`(swift-tools-version 5.9, iOS 12.0)와 Swift 전용 타깃 `Sources/flutter_foreground_task/` 추가, podspec iOS 8.0 → 12.0, `pluginClass`를 Swift 클래스로 등록, 파일 3개에 `import Flutter` / `import UserNotifications` 추가
+- 검증: `flutter build ios --no-codesign`, SPM 켠 상태와 끈 상태 모두 성공
 
 ---
 
@@ -348,17 +335,10 @@ flowchart TB
     style AFTER fill:transparent,stroke:#1a7f37
 ```
 
-<details>
-<summary><b>기술 상세</b></summary>
+**변경과 검증**
 
-| | 내용 |
-|---|---|
-| **원인** | `.package(name: "FlutterFramework", path: "../FlutterFramework")` 선언. 해당 패키지가 없어 SPM resolve 실패 |
-| **변경** | `FlutterFramework` 패키지 의존성과 product 참조 삭제 · 최소 iOS 13.0 → 12.0 (podspec과 일치) |
-| **검증** | Flutter 공식 SPM 템플릿, `live_activities`, `url_launcher_ios`의 `Package.swift`와 구조 대조 |
-| **호환성** | Flutter 공식 플러그인 SPM 템플릿과 같은 구조 |
-
-</details>
+- 변경: `.package(name: "FlutterFramework", path: "../FlutterFramework")` 의존성과 product 참조 삭제, 최소 iOS 13.0 → 12.0(podspec과 일치)
+- 검증: Flutter 공식 SPM 템플릿, `live_activities`, `url_launcher_ios`의 `Package.swift`와 구조 대조
 
 ---
 
@@ -412,17 +392,10 @@ flowchart LR
     style AFTER fill:transparent,stroke:#1a7f37
 ```
 
-<details>
-<summary><b>기술 상세</b></summary>
+**변경과 검증**
 
-| | 내용 |
-|---|---|
-| **원인** | SPM은 한 타깃 안에 Objective-C와 Swift를 섞을 수 없음 |
-| **변경** | `ios/is_lock_screen2/Package.swift` 추가 (swift-tools-version 5.9, iOS 12.0) · `Sources/is_lock_screen2/SwiftIsLockScreenPlugin.swift` · podspec iOS 11.0 → 12.0 · `pluginClass` Swift 클래스로 등록 |
-| **검증** | `flutter build ios --no-codesign` SPM 켠 상태 / 끈 상태 둘 다 성공 |
-| **호환성** | Breaking change 없음. CocoaPods 경로(`ios/Classes`) 그대로 |
-
-</details>
+- 변경: `ios/is_lock_screen2/Package.swift`(swift-tools-version 5.9, iOS 12.0)와 `Sources/is_lock_screen2/SwiftIsLockScreenPlugin.swift` 추가, podspec iOS 11.0 → 12.0, `pluginClass`를 Swift 클래스로 등록
+- 검증: `flutter build ios --no-codesign`, SPM 켠 상태와 끈 상태 모두 성공
 
 ---
 
@@ -500,17 +473,11 @@ timeline
     10-27 : 메인테이너가 SPM 빌드 확인 후 머지 : 같은 날 v1.10.8 배포
 ```
 
-<details>
-<summary><b>기술 상세</b></summary>
+**변경과 검증**
 
-| | 내용 |
-|---|---|
-| **원인** | ObjC + Swift 혼합 타깃, 그리고 `IOSSecuritySuite` 의존성이 CocoaPods에만 선언됨 |
-| **변경** | `ios/flutter_jailbreak_detection_plus/Package.swift` 추가 (swift-tools-version 5.9, iOS 11.0) · `IOSSecuritySuite` SwiftPM 의존성 (`from: "2.2.0"`) · 기존 `flutter_jailbreak_detection` method channel을 그대로 등록하는 Swift 클래스 (`jailbroken`, `developerMode`) · SwiftPM 빌드 폴더 `.gitignore` |
-| **검증** | `swift package dump-package` · `flutter build ios --simulator` SPM 켠 상태 / 끈 상태 둘 다 성공 · `pod lib lint` 2가지 설정으로 통과 · `dart analyze` |
-| **호환성** | Dart API, Android, CocoaPods 파일 변경 없음 · `pubspec.yaml` 수정 없음 · podspec 최소 iOS 10.0 유지 |
-
-</details>
+- 변경: `ios/flutter_jailbreak_detection_plus/Package.swift`(swift-tools-version 5.9, iOS 11.0) 추가, `IOSSecuritySuite` SwiftPM 의존성(`from: "2.2.0"`), 기존 `flutter_jailbreak_detection` method channel(`jailbroken`, `developerMode`)을 그대로 등록하는 Swift 클래스, SwiftPM 빌드 폴더 `.gitignore`
+- 검증: `swift package dump-package`, `flutter build ios --simulator` SPM 켠 상태와 끈 상태 모두 성공, `pod lib lint` 2가지 설정 통과, `dart analyze`
+- 호환성: Dart API, Android, CocoaPods 파일, `pubspec.yaml` 변경 없음, podspec 최소 iOS 10.0 유지
 
 ---
 
@@ -576,17 +543,10 @@ flowchart TB
     style AFTER fill:transparent,stroke:#1a7f37
 ```
 
-<details>
-<summary><b>기술 상세</b></summary>
+**변경과 검증**
 
-| 영역 | 문제 | 해결 |
-|---|---|---|
-| Android | AGP 8 이상에서 빌드 실패 | 빌드 스크립트를 Kotlin DSL로 옮기고 `namespace`, Java/Kotlin 17, compileSdk 36 적용. AGP 8.9.1 / 9.0.1에서 예제 APK 빌드 확인 |
-| iOS | Xcode 16 이상에서 `TARGET_OS_SIMULATOR`를 못 찾음 | `#if targetEnvironment(simulator)`로 교체 |
-| iOS (SPM) | SPM 미지원 | `Package.swift` 추가, 리소스를 `Bundle.module`로 로드. iOS 18 시뮬레이터 통합 테스트 통과 |
-| **새로 발견** · iOS | 원본 SPM PR을 그대로 쓰면 `CACurrentMediaTime`을 못 찾는 컴파일 에러 | 빠져 있던 `QuartzCore` import 추가 |
-| **새로 발견** · Android | `openNotificationPolicySettings()`가 끝나지 않음 (Android가 결과를 보내지 않음) | 결과를 돌려주도록 수정, Dart 단위 테스트 추가 |
-| 배포 | 원본과 함께 설치하면 충돌 | method channel, Android 패키지, iOS 클래스 이름 변경 |
-| 문서 | README 예제가 실제 API와 다름 | 예제 수정 |
-
-</details>
+- Android: AGP 8 이상 빌드 실패 → 빌드 스크립트를 Kotlin DSL로 옮기고 `namespace`, Java/Kotlin 17, compileSdk 36 적용. AGP 8.9.1 / 9.0.1에서 예제 APK 빌드 확인
+- iOS: Xcode 16 이상에서 `TARGET_OS_SIMULATOR`를 못 찾음 → `#if targetEnvironment(simulator)`로 교체
+- SPM: `Package.swift` 추가, 리소스를 `Bundle.module`로 로드. iOS 18 시뮬레이터 통합 테스트 통과
+- 추가로 찾은 버그: 원본 SPM PR의 `CACurrentMediaTime` 컴파일 에러 → `QuartzCore` import 추가 / `openNotificationPolicySettings()`가 끝나지 않음 → 결과를 돌려주도록 수정하고 Dart 단위 테스트 추가
+- 배포·문서: 원본과 충돌하지 않게 method channel, Android 패키지, iOS 클래스 이름 변경. README 예제를 실제 API에 맞게 수정
