@@ -582,17 +582,13 @@ timeline
 ```mermaid
 flowchart TB
     subgraph BEFORE["flutter_mute 0.0.4 · 2021년 이후 멈춤"]
-        I1["Android<br/>AGP 8+ 빌드 실패"]:::bad
-        I2["iOS<br/>Xcode 16+ 컴파일 에러"]:::bad
-        I3["SPM<br/>미지원 경고"]:::bad
-        I4["숨은 버그<br/>아무도 모르던 2개"]:::bad
+        direction LR
+        I1["Android<br/>AGP 8+ 빌드 실패"]:::bad ~~~ I2["iOS<br/>Xcode 16+ 컴파일 에러"]:::bad ~~~ I3["SPM<br/>미지원 경고"]:::bad ~~~ I4["숨은 버그<br/>아무도 모르던 2개"]:::bad
     end
     PRS["커뮤니티 수정 PR<br/>(머지 안 됨)"]:::same
     subgraph AFTER["flutter_mute_plus · pub.dev 160/160 pub points"]
-        F1["Android<br/>AGP 8 / 9 빌드 성공"]:::good
-        F2["iOS<br/>Xcode 16+ 컴파일 성공"]:::good
-        F3["SPM<br/>지원 + CocoaPods 유지"]:::good
-        F4["숨은 버그<br/>2개 수정 + 테스트"]:::good
+        direction LR
+        F1["Android<br/>AGP 8 / 9 빌드 성공"]:::good ~~~ F2["iOS<br/>Xcode 16+ 컴파일 성공"]:::good ~~~ F3["SPM<br/>지원 + CocoaPods 유지"]:::good ~~~ F4["숨은 버그<br/>2개 수정 + 테스트"]:::good
     end
     BEFORE ==>|"fork"| AFTER
     PRS -.->|"검증 후 반영"| AFTER
